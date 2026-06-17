@@ -1,0 +1,725 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Générateur de Devis Freelance</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy: #0f2044;
+      --navy-mid: #1a3461;
+      --navy-light: #2a4a80;
+      --accent: #4a90d9;
+      --accent-light: #6db3f2;
+      --white: #ffffff;
+      --off-white: #f4f7fc;
+      --gray-100: #e8edf5;
+      --gray-400: #94a3b8;
+      --gray-600: #64748b;
+      --text: #1e293b;
+      --radius: 12px;
+      --shadow: 0 4px 24px rgba(15,32,68,.12);
+      --shadow-lg: 0 8px 40px rgba(15,32,68,.18);
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--off-white);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: var(--white);
+      padding: 32px 24px 28px;
+      text-align: center;
+    }
+    header .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 8px;
+    }
+    header .logo svg { width: 32px; height: 32px; }
+    header h1 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.3px; }
+    header p { color: var(--accent-light); font-size: .9rem; margin-top: 4px; }
+
+    /* ── LAYOUT ── */
+    main {
+      max-width: 860px;
+      margin: 36px auto 60px;
+      padding: 0 20px;
+      display: grid;
+      gap: 32px;
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 36px 40px;
+    }
+
+    /* ── FORM ── */
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 24px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .card h2::before {
+      content: '';
+      display: inline-block;
+      width: 4px;
+      height: 18px;
+      background: var(--accent);
+      border-radius: 2px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+
+    label {
+      font-size: .8rem;
+      font-weight: 600;
+      color: var(--navy-mid);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+
+    input, textarea, select {
+      border: 1.5px solid var(--gray-100);
+      border-radius: 8px;
+      padding: 11px 14px;
+      font-size: .95rem;
+      color: var(--text);
+      background: var(--off-white);
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+      font-family: inherit;
+    }
+    input:focus, textarea:focus, select:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(74,144,217,.15);
+      background: var(--white);
+    }
+    textarea { resize: vertical; min-height: 100px; }
+
+    .input-prefix {
+      position: relative;
+    }
+    .input-prefix span {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-600);
+      font-size: .85rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .input-prefix input { padding-left: 42px; }
+
+    .input-suffix {
+      position: relative;
+    }
+    .input-suffix span {
+      position: absolute;
+      right: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gray-600);
+      font-size: .85rem;
+      font-weight: 600;
+      pointer-events: none;
+    }
+    .input-suffix input { padding-right: 48px; }
+
+    /* ── FREELANCER INFO ── */
+    .freelancer-section {
+      border-top: 1.5px solid var(--gray-100);
+      margin-top: 24px;
+      padding-top: 24px;
+    }
+    .freelancer-section .section-label {
+      font-size: .75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--gray-400);
+      margin-bottom: 16px;
+    }
+
+    /* ── BUTTONS ── */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 13px 28px;
+      border: none;
+      border-radius: 8px;
+      font-size: .95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all .2s;
+      font-family: inherit;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, var(--navy-light), var(--navy));
+      color: var(--white);
+      width: 100%;
+      margin-top: 28px;
+      font-size: 1rem;
+      padding: 15px;
+      box-shadow: 0 4px 14px rgba(15,32,68,.3);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(15,32,68,.4);
+    }
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-pdf {
+      background: var(--accent);
+      color: var(--white);
+      padding: 11px 22px;
+      font-size: .88rem;
+      box-shadow: 0 2px 8px rgba(74,144,217,.35);
+    }
+    .btn-pdf:hover {
+      background: var(--accent-light);
+      transform: translateY(-1px);
+    }
+
+    /* ── PREVIEW HIDDEN ── */
+    #preview-section { display: none; }
+    #preview-section.visible { display: block; }
+
+    /* ── PREVIEW HEADER ── */
+    .preview-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+    .preview-toolbar h2 { margin-bottom: 0; }
+    .preview-actions { display: flex; gap: 10px; }
+
+    /* ── QUOTE DOCUMENT ── */
+    .quote-doc {
+      border: 1.5px solid var(--gray-100);
+      border-radius: var(--radius);
+      overflow: hidden;
+      font-size: .92rem;
+    }
+
+    .quote-header {
+      background: linear-gradient(135deg, var(--navy) 0%, var(--navy-mid) 100%);
+      color: var(--white);
+      padding: 36px 40px 32px;
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 24px;
+      align-items: start;
+    }
+    .quote-brand { display: flex; flex-direction: column; gap: 4px; }
+    .quote-brand .name { font-size: 1.3rem; font-weight: 700; }
+    .quote-brand .tagline { color: var(--accent-light); font-size: .82rem; }
+    .quote-brand .contact { margin-top: 10px; color: rgba(255,255,255,.7); font-size: .8rem; line-height: 1.6; }
+    .quote-meta { text-align: right; }
+    .quote-meta .devis-label {
+      font-size: 1.8rem;
+      font-weight: 800;
+      letter-spacing: -1px;
+      color: var(--accent-light);
+    }
+    .quote-meta .devis-num { font-size: .8rem; color: rgba(255,255,255,.6); margin-top: 4px; }
+    .quote-meta .devis-date { font-size: .82rem; color: rgba(255,255,255,.8); margin-top: 2px; }
+
+    .quote-body { padding: 36px 40px; }
+
+    .client-block {
+      background: var(--off-white);
+      border-radius: 8px;
+      padding: 20px 24px;
+      margin-bottom: 28px;
+    }
+    .client-block .block-title {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--gray-400);
+      margin-bottom: 6px;
+    }
+    .client-block .client-name {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--navy);
+    }
+
+    .project-block { margin-bottom: 28px; }
+    .project-block .block-title {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .8px;
+      color: var(--gray-400);
+      margin-bottom: 10px;
+    }
+    .project-block .description {
+      color: var(--text);
+      line-height: 1.65;
+      white-space: pre-wrap;
+    }
+
+    .quote-table {
+      width: 100%;
+      border-collapse: separate;
+      border-spacing: 0;
+      margin-bottom: 20px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .quote-table thead tr {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .quote-table thead th {
+      padding: 13px 18px;
+      font-size: .78rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      text-align: left;
+    }
+    .quote-table thead th:last-child { text-align: right; }
+    .quote-table tbody tr { border-top: 1.5px solid var(--gray-100); }
+    .quote-table tbody td {
+      padding: 16px 18px;
+      color: var(--text);
+    }
+    .quote-table tbody td:last-child { text-align: right; font-weight: 600; }
+
+    .totals {
+      display: flex;
+      justify-content: flex-end;
+      margin-bottom: 32px;
+    }
+    .totals-box {
+      width: 280px;
+      border: 1.5px solid var(--gray-100);
+      border-radius: 10px;
+      overflow: hidden;
+    }
+    .totals-row {
+      display: flex;
+      justify-content: space-between;
+      padding: 11px 18px;
+      font-size: .88rem;
+      border-top: 1.5px solid var(--gray-100);
+    }
+    .totals-row:first-child { border-top: none; }
+    .totals-row .label { color: var(--gray-600); }
+    .totals-row .amount { font-weight: 600; }
+    .totals-row.total-final {
+      background: var(--navy);
+      color: var(--white);
+    }
+    .totals-row.total-final .label { color: rgba(255,255,255,.8); font-weight: 700; }
+    .totals-row.total-final .amount { font-size: 1.05rem; color: var(--white); }
+
+    .quote-footer-info {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+      margin-bottom: 32px;
+    }
+    .info-tile {
+      background: var(--off-white);
+      border-radius: 8px;
+      padding: 16px 20px;
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+    }
+    .info-tile .tile-icon {
+      width: 36px;
+      height: 36px;
+      background: var(--navy);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .info-tile .tile-icon svg { width: 18px; height: 18px; color: var(--white); }
+    .info-tile .tile-label {
+      font-size: .72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: var(--gray-400);
+      margin-bottom: 3px;
+    }
+    .info-tile .tile-value {
+      font-weight: 600;
+      color: var(--navy);
+    }
+
+    .validity-note {
+      background: linear-gradient(135deg, #eff6ff, #dbeafe);
+      border-left: 4px solid var(--accent);
+      border-radius: 0 8px 8px 0;
+      padding: 14px 18px;
+      font-size: .85rem;
+      color: var(--navy-mid);
+      margin-bottom: 32px;
+    }
+
+    .quote-footer {
+      border-top: 1.5px solid var(--gray-100);
+      padding-top: 20px;
+      text-align: center;
+      color: var(--gray-400);
+      font-size: .78rem;
+      line-height: 1.7;
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 640px) {
+      .card { padding: 24px 20px; }
+      .form-grid { grid-template-columns: 1fr; }
+      .quote-header { grid-template-columns: 1fr; }
+      .quote-meta { text-align: left; }
+      .quote-body { padding: 24px 20px; }
+      .quote-footer-info { grid-template-columns: 1fr; }
+      .totals-box { width: 100%; }
+      .preview-toolbar { flex-direction: column; align-items: flex-start; gap: 12px; }
+    }
+
+    /* ── PRINT ── */
+    @media print {
+      body { background: white; }
+      header, .card:not(#preview-section) { display: none !important; }
+      main { margin: 0; padding: 0; max-width: none; }
+      #preview-section { display: block !important; box-shadow: none; }
+      .preview-toolbar { display: none; }
+      .quote-doc { border: none; }
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="logo">
+    <svg viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect width="32" height="32" rx="8" fill="rgba(255,255,255,.15)"/>
+      <path d="M8 10h10M8 14h16M8 18h12M8 22h8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+    </svg>
+    <h1>Générateur de Devis</h1>
+  </div>
+  <p>Créez un devis professionnel en quelques secondes</p>
+</header>
+
+<main>
+  <!-- FORM CARD -->
+  <div class="card">
+    <h2>Informations du devis</h2>
+
+    <div class="form-grid">
+      <!-- Client -->
+      <div class="form-group full">
+        <label>Nom du client</label>
+        <input type="text" id="client-name" placeholder="Ex. : Entreprise Dupont Inc." />
+      </div>
+
+      <!-- Description -->
+      <div class="form-group full">
+        <label>Description du projet</label>
+        <textarea id="project-desc" placeholder="Décrivez les livrables, les technologies utilisées, les conditions du projet…"></textarea>
+      </div>
+
+      <!-- Prix -->
+      <div class="form-group">
+        <label>Prix (CAD)</label>
+        <div class="input-prefix">
+          <span>$</span>
+          <input type="number" id="price" min="0" step="0.01" placeholder="0.00" />
+        </div>
+      </div>
+
+      <!-- Délai -->
+      <div class="form-group">
+        <label>Délai de livraison</label>
+        <div class="input-suffix">
+          <span>jours</span>
+          <input type="number" id="deadline" min="1" step="1" placeholder="14" />
+        </div>
+      </div>
+    </div>
+
+    <!-- Freelancer Info -->
+    <div class="freelancer-section">
+      <div class="section-label">Vos informations (freelance)</div>
+      <div class="form-grid">
+        <div class="form-group">
+          <label>Votre nom / entreprise</label>
+          <input type="text" id="fl-name" placeholder="Ex. : Jean Martin" />
+        </div>
+        <div class="form-group">
+          <label>Titre / spécialité</label>
+          <input type="text" id="fl-title" placeholder="Ex. : Développeur Web Fullstack" />
+        </div>
+        <div class="form-group">
+          <label>Courriel</label>
+          <input type="email" id="fl-email" placeholder="votre@courriel.com" />
+        </div>
+        <div class="form-group">
+          <label>Téléphone (optionnel)</label>
+          <input type="tel" id="fl-phone" placeholder="+1 514 000-0000" />
+        </div>
+      </div>
+    </div>
+
+    <button class="btn btn-primary" onclick="generateQuote()">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 5v14M5 12h14"/>
+      </svg>
+      Générer le devis
+    </button>
+  </div>
+
+  <!-- PREVIEW SECTION -->
+  <div class="card" id="preview-section">
+    <div class="preview-toolbar">
+      <h2>Aperçu du devis</h2>
+      <div class="preview-actions">
+        <button class="btn btn-pdf" onclick="downloadPDF()">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+          Télécharger en PDF
+        </button>
+      </div>
+    </div>
+
+    <div class="quote-doc" id="quote-document">
+      <!-- Quote Header -->
+      <div class="quote-header">
+        <div class="quote-brand">
+          <div class="name" id="q-fl-name"></div>
+          <div class="tagline" id="q-fl-title"></div>
+          <div class="contact" id="q-fl-contact"></div>
+        </div>
+        <div class="quote-meta">
+          <div class="devis-label">DEVIS</div>
+          <div class="devis-num" id="q-num"></div>
+          <div class="devis-date" id="q-date"></div>
+        </div>
+      </div>
+
+      <!-- Quote Body -->
+      <div class="quote-body">
+        <!-- Client -->
+        <div class="client-block">
+          <div class="block-title">Destinataire</div>
+          <div class="client-name" id="q-client"></div>
+        </div>
+
+        <!-- Project Description -->
+        <div class="project-block">
+          <div class="block-title">Description du projet</div>
+          <div class="description" id="q-desc"></div>
+        </div>
+
+        <!-- Table -->
+        <table class="quote-table">
+          <thead>
+            <tr>
+              <th>Service</th>
+              <th>Description</th>
+              <th>Montant (CAD)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td id="q-service">Prestation freelance</td>
+              <td id="q-service-desc"></td>
+              <td id="q-subtotal"></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <!-- Totals -->
+        <div class="totals">
+          <div class="totals-box">
+            <div class="totals-row">
+              <span class="label">Sous-total</span>
+              <span class="amount" id="q-total-sub"></span>
+            </div>
+            <div class="totals-row">
+              <span class="label">TPS (5 %)</span>
+              <span class="amount" id="q-tps"></span>
+            </div>
+            <div class="totals-row">
+              <span class="label">TVQ (9,975 %)</span>
+              <span class="amount" id="q-tvq"></span>
+            </div>
+            <div class="totals-row total-final">
+              <span class="label">Total</span>
+              <span class="amount" id="q-total"></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Info tiles -->
+        <div class="quote-footer-info">
+          <div class="info-tile">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+              </svg>
+            </div>
+            <div>
+              <div class="tile-label">Délai de livraison</div>
+              <div class="tile-value" id="q-deadline"></div>
+            </div>
+          </div>
+          <div class="info-tile">
+            <div class="tile-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+              </svg>
+            </div>
+            <div>
+              <div class="tile-label">Conditions de paiement</div>
+              <div class="tile-value">50 % à la commande · 50 % à la livraison</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Validity -->
+        <div class="validity-note">
+          Ce devis est valide pendant <strong>30 jours</strong> à compter de la date d'émission. Pour accepter, veuillez répondre par courriel ou signer le bon de commande joint.
+        </div>
+
+        <!-- Footer -->
+        <div class="quote-footer">
+          <div id="q-footer-name"></div>
+          <div id="q-footer-contact"></div>
+          <div style="margin-top:6px; color: var(--gray-100);">Merci pour votre confiance.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<script>
+  function pad(n) { return String(n).padStart(2, '0'); }
+
+  function formatCAD(n) {
+    return n.toLocaleString('fr-CA', { style: 'currency', currency: 'CAD' });
+  }
+
+  function generateQuoteNumber() {
+    const d = new Date();
+    return `DEV-${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}-${Math.floor(Math.random()*900+100)}`;
+  }
+
+  function formatDate(d) {
+    return d.toLocaleDateString('fr-CA', { year: 'numeric', month: 'long', day: 'numeric' });
+  }
+
+  function generateQuote() {
+    const clientName  = document.getElementById('client-name').value.trim();
+    const desc        = document.getElementById('project-desc').value.trim();
+    const priceRaw    = parseFloat(document.getElementById('price').value);
+    const deadlineDays= parseInt(document.getElementById('deadline').value);
+    const flName      = document.getElementById('fl-name').value.trim();
+    const flTitle     = document.getElementById('fl-title').value.trim();
+    const flEmail     = document.getElementById('fl-email').value.trim();
+    const flPhone     = document.getElementById('fl-phone').value.trim();
+
+    if (!clientName || !desc || isNaN(priceRaw) || isNaN(deadlineDays)) {
+      alert('Veuillez remplir tous les champs obligatoires (client, description, prix et délai).');
+      return;
+    }
+
+    const tps  = priceRaw * 0.05;
+    const tvq  = priceRaw * 0.09975;
+    const total = priceRaw + tps + tvq;
+
+    const now = new Date();
+    const quoteNum = generateQuoteNumber();
+
+    // Freelancer info
+    document.getElementById('q-fl-name').textContent    = flName  || 'Votre Nom';
+    document.getElementById('q-fl-title').textContent   = flTitle || 'Professionnel Freelance';
+
+    const contactLines = [];
+    if (flEmail) contactLines.push(flEmail);
+    if (flPhone) contactLines.push(flPhone);
+    document.getElementById('q-fl-contact').innerHTML   = contactLines.join('<br>');
+
+    // Meta
+    document.getElementById('q-num').textContent  = quoteNum;
+    document.getElementById('q-date').textContent = 'Émis le ' + formatDate(now);
+
+    // Client
+    document.getElementById('q-client').textContent = clientName;
+
+    // Description
+    document.getElementById('q-desc').textContent = desc;
+
+    // Table
+    document.getElementById('q-service').textContent     = flTitle || 'Prestation freelance';
+    document.getElementById('q-service-desc').textContent= clientName + ' – ' + desc.substring(0, 60) + (desc.length > 60 ? '…' : '');
+    document.getElementById('q-subtotal').textContent    = formatCAD(priceRaw);
+
+    // Totals
+    document.getElementById('q-total-sub').textContent = formatCAD(priceRaw);
+    document.getElementById('q-tps').textContent       = formatCAD(tps);
+    document.getElementById('q-tvq').textContent       = formatCAD(tvq);
+    document.getElementById('q-total').textContent     = formatCAD(total);
+
+    // Deadline
+    const dlDate = new Date(now);
+    dlDate.setDate(dlDate.getDate() + deadlineDays);
+    document.getElementById('q-deadline').textContent =
+      `${deadlineDays} jour${deadlineDays > 1 ? 's' : ''} (avant le ${formatDate(dlDate)})`;
+
+    // Footer
+    document.getElementById('q-footer-name').textContent    = flName || 'Freelance';
+    document.getElementById('q-footer-contact').textContent = contactLines.join(' · ');
+
+    // Show preview
+    const section = document.getElementById('preview-section');
+    section.classList.add('visible');
+    section.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function downloadPDF() {
+    const toolbar = document.querySelector('.preview-toolbar');
+    toolbar.style.display = 'none';
+    window.print();
+    setTimeout(() => { toolbar.style.display = ''; }, 500);
+  }
+</script>
+</body>
+</html>
